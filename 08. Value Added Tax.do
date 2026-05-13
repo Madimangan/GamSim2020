@@ -60,9 +60,27 @@ replace depan      = depan*pourcentage
 
 *1.1.2. Product data --> Sector data
 
+
+******* Simulation on VAT Exemption 
+			merge m:1 codpr using "$presim/coicop3.dta", nogen
+
+			if ($exempt ==1) {
+				replace  TVA = 0.15 if TVA ==0 & category != "Food and non-alcoholic beverages"
+				replace exempted = 0 if exempted ==1 & category != "Food and non-alcoholic beverages"
+			}
+
+			if ($exempt ==2) {
+				replace  TVA = 0.15 if  TVA ==0
+				replace exempted = 0 if exempted ==1
+			}
+
+
 gen all=1
 collapse (mean) TVA (sum) all [iw=depan], by(sector exempted)
 ren all depan // this was to make TVA a weighted average but not depan
+
+
+
 
 tempfile VAT_secteurs_exempted
 save `VAT_secteurs_exempted', replace
